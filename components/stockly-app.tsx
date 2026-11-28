@@ -11,6 +11,7 @@ import { Header } from '@/components/layout/header'
 import { DashboardView } from '@/components/dashboard/dashboard-view'
 import { ProductsView } from '@/components/products/products-view'
 import { ProductDialog } from '@/components/products/product-dialog'
+import { ProductEditDialog } from '@/components/products/product-edit-dialog'
 import { DeleteConfirmDialog } from '@/components/products/delete-confirm-dialog'
 import { CategoriesView } from '@/components/catalog/categories-view'
 import { CategoryDialog } from '@/components/catalog/category-dialog'
@@ -44,7 +45,7 @@ const productSchema = z.object({
   brand: z.string().min(1, 'Choisissez une marque'),
   category: z.string().min(1, 'Choisissez une catégorie'),
   purchasePrice: z.number().positive('Prix invalide'),
-  sellingPrice: z.number().positive('Prix invalide'),
+  sellingPrice: z.number().positive('Prix invalide').optional(),
   stock: z.number().int().min(0),
   minStock: z.number().int().min(0),
   warranty: z.string().min(1, 'La garantie est requise'),
@@ -68,6 +69,8 @@ export default function StocklyApp() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [productModal, setProductModal] = useState(false)
+  const [editProduct, setEditProduct] = useState<Product | null>(null)
+  const [isEditingProduct, setIsEditingProduct] = useState(false)
   const [deleteProduct, setDeleteProduct] = useState<Product | null>(null)
   const [categoryModal, setCategoryModal] = useState(false)
   const [isSubmittingCategory, setIsSubmittingCategory] = useState(false)
@@ -112,7 +115,7 @@ export default function StocklyApp() {
       brand: '',
       category: '',
       purchasePrice: 0,
-      sellingPrice: 0,
+      sellingPrice: undefined,
       stock: 0,
       minStock: 1,
       warranty: '24 mois',
@@ -447,6 +450,51 @@ export default function StocklyApp() {
     }
   }
 
+  const submitEditProduct = async (sellingPrice: number) => {
+    if (!editProduct) return
+
+    try {
+      setIsEditingProduct(true)
+
+      const response = await fetch(`/api/products/${editProduct.id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ sellingPrice }),
+      })
+
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(errorData.error || 'Failed to update product')
+      }
+
+      const updatedProduct: ApiProduct = await response.json()
+
+      // Update the product in the list
+      setProductList((prev) =>
+        prev.map((p) =>
+          p.id === editProduct.id
+            ? {
+                ...p,
+                sellingPrice: updatedProduct.sellingPrice,
+              }
+            : p
+        )
+      )
+
+      setEditProduct(null)
+      setNotice('Prix de vente mis à jour')
+      setTimeout(() => setNotice(''), 3000)
+    } catch (err) {
+      console.error('Error updating product:', err)
+      setNotice('Erreur lors de la mise à jour du prix')
+      setTimeout(() => setNotice(''), 3000)
+    } finally {
+      setIsEditingProduct(false)
+    }
+  }
+
   const submitSupplier = async (data: SupplierFormData) => {
     try {
       setIsSubmitting(true)
@@ -705,6 +753,7 @@ export default function StocklyApp() {
               statusFilter={statusFilter}
               setStatusFilter={setStatusFilter}
               onAdd={() => setProductModal(true)}
+              onEdit={setEditProduct}
               onDelete={setDeleteProduct}
               loading={loading}
               error={error}
@@ -823,6 +872,14 @@ export default function StocklyApp() {
       )}
       {productModal && (
         <ProductDialog form={form} onClose={() => setProductModal(false)} onSubmit={submitProduct} isLoading={isSubmitting} categories={categoryList} brands={brandList} />
+      )}
+      {editProduct && (
+        <ProductEditDialog
+          product={editProduct}
+          onClose={() => setEditProduct(null)}
+          onSubmit={submitEditProduct}
+          isLoading={isEditingProduct}
+        />
       )}
       {deleteProduct && (
         <DeleteConfirmDialog

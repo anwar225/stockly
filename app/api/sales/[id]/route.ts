@@ -60,7 +60,7 @@ export async function GET(
           name: item.product.name,
           sku: item.product.sku,
           stock: item.product.stock,
-          sellingPrice: Number(item.product.sellingPrice),
+          sellingPrice: item.product.sellingPrice !== null ? Number(item.product.sellingPrice) : null,
         },
       })),
     }

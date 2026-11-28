@@ -39,7 +39,7 @@ export type MovementCreateResponse = {
     stock: number
     minStock: number
     purchasePrice: number
-    sellingPrice: number
+    sellingPrice: number | null
     category: string | null
     brand: string | null
   }

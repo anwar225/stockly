@@ -61,7 +61,7 @@ export function SaleDialog({ isOpen, onClose, onSubmit, customers, products, isS
   const getLineTotal = (index: number) => {
     const item = items[index]
     const product = products.find((p) => p.id === item.productId)
-    return product ? item.quantity * Number(product.sellingPrice) : 0
+    return product && product.sellingPrice !== null ? item.quantity * Number(product.sellingPrice) : 0
   }
 
   const getTotal = () => {
@@ -159,7 +159,7 @@ export function SaleDialog({ isOpen, onClose, onSubmit, customers, products, isS
                         className="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400"
                       >
                         <option value="">Sélectionner un produit</option>
-                        {products.map((product) => (
+                        {products.filter((p) => p.sellingPrice !== null).map((product) => (
                           <option key={product.id} value={product.id}>
                             {product.name} - {Number(product.sellingPrice).toLocaleString()} MAD (Stock: {product.stock})
                           </option>

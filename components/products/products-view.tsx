@@ -11,12 +11,13 @@ interface ProductsViewProps {
   statusFilter: string
   setStatusFilter: (value: string) => void
   onAdd: () => void
+  onEdit: (product: Product) => void
   onDelete: (product: Product) => void
   loading?: boolean
   error?: string | null
 }
 
-export function ProductsView({ products, search, setSearch, statusFilter, setStatusFilter, onAdd, onDelete, loading, error }: ProductsViewProps) {
+export function ProductsView({ products, search, setSearch, statusFilter, setStatusFilter, onAdd, onEdit, onDelete, loading, error }: ProductsViewProps) {
   return (
     <>
       <PageHeading
@@ -72,7 +73,7 @@ export function ProductsView({ products, search, setSearch, statusFilter, setSta
             <p className="text-sm font-semibold text-rose-600">{error}</p>
           </div>
         ) : (
-          <ProductTable products={products} onDelete={onDelete} />
+          <ProductTable products={products} onEdit={onEdit} onDelete={onDelete} />
         )}
       </div>
     </>

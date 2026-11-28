@@ -234,7 +234,7 @@ export async function POST(request: Request) {
         stock: result.updatedProduct.stock,
         minStock: result.updatedProduct.minStock,
         purchasePrice: Number(result.updatedProduct.purchasePrice),
-        sellingPrice: Number(result.updatedProduct.sellingPrice),
+        sellingPrice: result.updatedProduct.sellingPrice !== null ? Number(result.updatedProduct.sellingPrice) : null,
         category: result.updatedProduct.category?.name || null,
         brand: result.updatedProduct.brand?.name || null,
       },

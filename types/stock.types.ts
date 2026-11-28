@@ -7,7 +7,7 @@ export type StockProduct = {
   sku: string
   stock: number
   minStock: number
-  sellingPrice: number
+  sellingPrice: number | null
   category: string | null
   brand: string | null
 }
@@ -19,7 +19,7 @@ export type ApiStockProduct = {
   sku: string
   stock: number
   minStock: number
-  sellingPrice: number
+  sellingPrice: number | null
   category: string | null
   brand: string | null
 }

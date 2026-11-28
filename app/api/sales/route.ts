@@ -53,7 +53,7 @@ export async function GET() {
           name: item.product.name,
           sku: item.product.sku,
           stock: item.product.stock,
-          sellingPrice: Number(item.product.sellingPrice),
+          sellingPrice: item.product.sellingPrice !== null ? Number(item.product.sellingPrice) : null,
         },
       })),
     }))
@@ -170,14 +170,21 @@ export async function POST(request: Request) {
           storeId: store.id,
         },
       })
-      
+
       if (products.length !== productIds.length) {
         throw new Error('Un ou plusieurs produits introuvables ou n\'appartenant pas à ce magasin')
       }
-      
+
+      // Check that all products have a selling price defined
+      const productsWithoutPrice = products.filter((p) => p.sellingPrice === null)
+      if (productsWithoutPrice.length > 0) {
+        const productNames = productsWithoutPrice.map((p) => p.name).join(', ')
+        throw new Error(`Les produits suivants n'ont pas de prix de vente défini : ${productNames}. Veuillez d'abord définir le prix de vente de ces produits.`)
+      }
+
       // Create product map for price lookup
       const productMap = new Map(products.map((p) => [p.id, p]))
-      
+
       // Calculate line totals and total amount using server-side prices
       const saleItems = items.map((item) => {
         const product = productMap.get(item.productId)!

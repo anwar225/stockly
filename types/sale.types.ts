@@ -13,7 +13,7 @@ export interface SaleItem {
     name: string
     sku: string
     stock: number
-    sellingPrice: number
+    sellingPrice: number | null
   }
 }
 

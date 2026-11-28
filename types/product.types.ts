@@ -5,7 +5,7 @@ export type Product = {
   brand: string
   category: string
   purchasePrice: number
-  sellingPrice: number
+  sellingPrice: number | null
   stock: number
   minStock: number
   warranty: string
@@ -18,7 +18,7 @@ export type ProductForm = {
   brand: string
   category: string
   purchasePrice: number
-  sellingPrice: number
+  sellingPrice?: number
   stock: number
   minStock: number
   warranty: string
@@ -30,7 +30,7 @@ export type ProductCreateInput = {
   sku: string
   description?: string
   purchasePrice: number
-  sellingPrice: number
+  sellingPrice?: number
   stock: number
   minStock: number
   categoryId?: string
@@ -44,7 +44,7 @@ export type ApiProduct = {
   sku: string
   description: string | null
   purchasePrice: number
-  sellingPrice: number
+  sellingPrice: number | null
   stock: number
   minStock: number
   categoryId: string | null

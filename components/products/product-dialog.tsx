@@ -11,7 +11,7 @@ const productSchema = z.object({
   brand: z.string().min(1, 'Choisissez une marque'),
   category: z.string().min(1, 'Choisissez une catégorie'),
   purchasePrice: z.number().positive('Prix invalide'),
-  sellingPrice: z.number().positive('Prix invalide'),
+  sellingPrice: z.number().positive('Prix invalide').optional(),
   stock: z.number().int().min(0),
   minStock: z.number().int().min(0),
   warranty: z.string().min(1, 'La garantie est requise'),
@@ -98,7 +98,6 @@ export function ProductDialog({ form, onClose, onSubmit, isLoading, categories =
             <h3 className="mb-3 text-sm font-bold text-slate-900">Prix et stock</h3>
             <div className="grid gap-4 sm:grid-cols-2">
               {input('purchasePrice', 'Prix d\'achat', 'number')}
-              {input('sellingPrice', 'Prix de vente', 'number')}
               {input('stock', 'Stock actuel', 'number')}
               {input('minStock', 'Stock minimum', 'number')}
             </div>

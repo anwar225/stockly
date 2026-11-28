@@ -1,4 +1,4 @@
-import { Package, MoreHorizontal } from 'lucide-react'
+import { Package, MoreHorizontal, Pencil } from 'lucide-react'
 import { StatusBadge } from '@/components/shared/status-badge'
 import type { Product } from '@/types/product.types'
 import { getStatus, formatMad } from '@/lib/stockly-data'
@@ -6,10 +6,11 @@ import { getStatus, formatMad } from '@/lib/stockly-data'
 interface ProductTableProps {
   products: Product[]
   compact?: boolean
+  onEdit?: (product: Product) => void
   onDelete?: (product: Product) => void
 }
 
-export function ProductTable({ products, compact = false, onDelete }: ProductTableProps) {
+export function ProductTable({ products, compact = false, onEdit, onDelete }: ProductTableProps) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[750px] text-left text-sm">
@@ -21,7 +22,7 @@ export function ProductTable({ products, compact = false, onDelete }: ProductTab
             {!compact && <th className="px-3 py-3 font-medium">Prix de vente</th>}
             <th className="px-3 py-3 font-medium">Stock</th>
             <th className="px-3 py-3 font-medium">Statut</th>
-            {onDelete && <th className="px-5 py-3" />}
+            {(onEdit || onDelete) && <th className="px-5 py-3" />}
           </tr>
         </thead>
         <tbody>
@@ -40,20 +41,35 @@ export function ProductTable({ products, compact = false, onDelete }: ProductTab
               </td>
               <td className="px-3 py-4 font-mono text-xs text-slate-500">{p.sku}</td>
               <td className="px-3 py-4 text-slate-500">{p.category}</td>
-              {!compact && <td className="px-3 py-4 font-medium text-slate-700">{formatMad(p.sellingPrice)}</td>}
+              {!compact && <td className="px-3 py-4 font-medium text-slate-700">{p.sellingPrice !== null ? formatMad(p.sellingPrice) : '-'}</td>}
               <td className="px-3 py-4 font-semibold text-slate-700">{p.stock}</td>
               <td className="px-3 py-4">
                 <StatusBadge status={getStatus(p)} />
               </td>
-              {onDelete && (
+              {(onEdit || onDelete) && (
                 <td className="px-5 py-4 text-right">
-                  <button
-                    aria-label={`Actions ${p.name}`}
-                    onClick={() => onDelete(p)}
-                    className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-500"
-                  >
-                    <MoreHorizontal size={18} />
-                  </button>
+                  <div className="flex justify-end gap-1">
+                    {onEdit && (
+                      <button
+                        aria-label={`Modifier le prix de vente pour ${p.name}`}
+                        onClick={() => onEdit(p)}
+                        className="rounded-md p-1.5 text-slate-400 hover:bg-emerald-50 hover:text-emerald-600"
+                        title={p.sellingPrice === null ? "Définir le prix de vente" : "Modifier le prix de vente"}
+                      >
+                        <Pencil size={16} />
+                      </button>
+                    )}
+                    {onDelete && (
+                      <button
+                        aria-label={`Supprimer ${p.name}`}
+                        onClick={() => onDelete(p)}
+                        className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-500"
+                        title="Supprimer"
+                      >
+                        <MoreHorizontal size={18} />
+                      </button>
+                    )}
+                  </div>
                 </td>
               )}
             </tr>

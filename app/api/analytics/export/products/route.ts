@@ -39,7 +39,7 @@ export async function GET(request: Request) {
       escapeCsv(product.category?.name || ''),
       escapeCsv(product.brand?.name || ''),
       Number(product.purchasePrice),
-      Number(product.sellingPrice),
+      product.sellingPrice !== null ? Number(product.sellingPrice) : '',
       product.stock,
       product.minStock,
     ])

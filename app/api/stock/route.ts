@@ -27,7 +27,7 @@ export async function GET() {
       sku: product.sku,
       stock: product.stock,
       minStock: product.minStock,
-      sellingPrice: Number(product.sellingPrice),
+      sellingPrice: product.sellingPrice !== null ? Number(product.sellingPrice) : null,
       category: product.category?.name || null,
       brand: product.brand?.name || null,
     }))

@@ -25,7 +25,7 @@ export async function GET() {
     const serializedProducts = products.map((product) => ({
       ...product,
       purchasePrice: Number(product.purchasePrice),
-      sellingPrice: Number(product.sellingPrice),
+      sellingPrice: product.sellingPrice !== null ? Number(product.sellingPrice) : null,
     }))
 
     return NextResponse.json(serializedProducts)
@@ -79,8 +79,9 @@ export async function POST(request: Request) {
         { status: 400 }
       )
     }
-    
-    if (typeof sellingPrice !== 'number' || sellingPrice < 0) {
+
+    // sellingPrice is now optional
+    if (sellingPrice !== undefined && (typeof sellingPrice !== 'number' || sellingPrice <= 0)) {
       return NextResponse.json(
         { error: 'Le prix de vente doit être un nombre positif' },
         { status: 400 }
@@ -139,7 +140,7 @@ export async function POST(request: Request) {
           sku: sku.trim(),
           description: description || null,
           purchasePrice: purchasePrice,
-          sellingPrice: sellingPrice,
+          sellingPrice: sellingPrice !== undefined ? sellingPrice : null, // Store null if sellingPrice not provided
           stock: stock,
           minStock: minStock,
           categoryId: categoryId || null,
@@ -157,7 +158,7 @@ export async function POST(request: Request) {
     const serializedProduct = {
       ...product,
       purchasePrice: Number(product.purchasePrice),
-      sellingPrice: Number(product.sellingPrice),
+      sellingPrice: product.sellingPrice !== null ? Number(product.sellingPrice) : null,
     }
     
     return NextResponse.json(serializedProduct, { status: 201 })
